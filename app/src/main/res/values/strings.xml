@@ -1,0 +1,34 @@
+<resources>
+    <string name="app_name">Катта Соат</string>
+    <string name="tap_hint">Бошқарув учун экранга босинг</string>
+    <string name="style_label">Соат тури</string>
+    <string name="style_flip">Флип соат</string>
+    <string name="style_minimal">Рақамли</string>
+    <string name="style_neon">Неон ёғду</string>
+    <string name="style_analog">Аналог</string>
+    <string name="theme_label">Ранг ва фон</string>
+    <string name="theme_obsidian">Тунги оқ</string>
+    <string name="theme_cyan">Мовий неон</string>
+    <string name="theme_amber">Олтин қаҳрабо</string>
+    <string name="theme_emerald">Зумрад</string>
+    <string name="theme_aurora">Аврора фон</string>
+    <string name="settings_title">Заставка созламалари</string>
+    <string name="setting_24h">24 соатлик формат</string>
+    <string name="setting_seconds">Сонияларни кўрсатиш</string>
+    <string name="setting_date">Сана ва ҳафта куни</string>
+    <string name="setting_keep_screen_on">Экран доим ёниқ турсин</string>
+    <string name="setting_pixel_shift">Экранни ҳимоялаш (Pixel Shift)</string>
+    <string name="setting_orientation">Экран йўналиши</string>
+    <string name="orientation_auto">Авто</string>
+    <string name="orientation_landscape">Ётиқ (Ноутбук)</string>
+    <string name="orientation_portrait">Тик</string>
+    <string name="setting_brightness">Ёрқинлик</string>
+    <string name="action_system_screensaver">Тизим заставкаси қилиш</string>
+    <string name="action_fullscreen_hide">Панелни яшириш</string>
+    <string name="action_settings">Созламалар</string>
+    <string name="action_close">Ёпиш</string>
+    <string name="screensaver_unavailable">Бу қурилмада тизим заставкаси созламаси мавжуд эмас. Илованинг ўзини тўлиқ экранда ишлатинг.</string>
+    <string name="am_label">AM</string>
+    <string name="pm_label">PM</string>
+    <string name="battery_charging">Қувватланмоқда</string>
+</resources>

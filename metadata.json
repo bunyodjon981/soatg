@@ -1,0 +1,6 @@
+{
+  "name": "Катта Соат",
+  "description": "Ноутбук, планшет ва телефон экранлари учун катта рақамли ва аналог соат заставкаси.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

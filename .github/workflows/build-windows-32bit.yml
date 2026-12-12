@@ -1,0 +1,34 @@
+name: Build Windows 32-bit EXE
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-windows-32bit:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC 32-bit (x86) environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+
+      - name: Compile 32-bit Windows EXE and SCR
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          cl /nologo /O2 /MT /utf-8 /DUNICODE /D_UNICODE windows-clock/main.cpp /Fe:dist/KattaSoat_x86.exe user32.lib gdi32.lib /link /SUBSYSTEM:WINDOWS
+          Copy-Item dist/KattaSoat_x86.exe dist/KattaSoat_x86.scr
+
+      - name: Upload 32-bit Windows EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KattaSoat-Windows-32bit
+          path: |
+            dist/KattaSoat_x86.exe
+            dist/KattaSoat_x86.scr
+          retention-days: 90

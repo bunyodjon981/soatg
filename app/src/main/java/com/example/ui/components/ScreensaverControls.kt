@@ -31,8 +31,12 @@ import androidx.compose.material.icons.outlined.Brightness6
 import androidx.compose.material.icons.outlined.CalendarToday
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Flip
 import androidx.compose.material.icons.outlined.LaptopMac
+import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.PictureInPictureAlt
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.ScreenLockRotation
 import androidx.compose.material.icons.outlined.Settings
@@ -50,6 +54,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -87,6 +92,8 @@ fun ScreensaverControlsDock(
     settings: ClockSettings,
     onSelectStyle: (ClockStyle) -> Unit,
     onSelectTheme: (ClockThemePreset) -> Unit,
+    onOpenCityPicker: () -> Unit,
+    onEnterPipMode: () -> Unit,
     onToggleLandscape: () -> Unit,
     onOpenSettings: () -> Unit,
     onHideControls: () -> Unit,
@@ -107,11 +114,11 @@ fun ScreensaverControlsDock(
         ) {
             Surface(
                 shape = RoundedCornerShape(24.dp),
-                color = ObsidianSurface.copy(alpha = 0.92f),
+                color = ObsidianSurface.copy(alpha = 0.94f),
                 tonalElevation = 8.dp,
                 shadowElevation = 12.dp,
                 modifier = Modifier
-                    .widthIn(max = 680.dp)
+                    .widthIn(max = 720.dp)
                     .fillMaxWidth()
                     .border(1.dp, ObsidianBorder, RoundedCornerShape(24.dp))
             ) {
@@ -164,7 +171,7 @@ fun ScreensaverControlsDock(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             ClockThemePreset.entries.forEach { preset ->
@@ -180,7 +187,7 @@ fun ScreensaverControlsDock(
                                 Box(
                                     modifier = Modifier
                                         .minimumInteractiveComponentSize()
-                                        .size(36.dp)
+                                        .size(32.dp)
                                         .clip(CircleShape)
                                         .background(palette.swatchColor.copy(alpha = if (selected) 1f else 0.72f))
                                         .border(
@@ -201,7 +208,7 @@ fun ScreensaverControlsDock(
                                             imageVector = Icons.Outlined.Check,
                                             contentDescription = stringResource(labelRes),
                                             tint = Color.Black,
-                                            modifier = Modifier.size(18.dp)
+                                            modifier = Modifier.size(16.dp)
                                         )
                                     }
                                 }
@@ -209,9 +216,29 @@ fun ScreensaverControlsDock(
                         }
 
                         Row(
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            IconButton(
+                                onClick = onOpenCityPicker,
+                                modifier = Modifier.testTag("quick_city_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.LocationOn,
+                                    contentDescription = stringResource(R.string.action_weather_city),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            IconButton(
+                                onClick = onEnterPipMode,
+                                modifier = Modifier.testTag("quick_pip_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.PictureInPictureAlt,
+                                    contentDescription = stringResource(R.string.action_pip_mode),
+                                    tint = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
                             IconButton(
                                 onClick = onToggleLandscape,
                                 modifier = Modifier.testTag("quick_landscape_button")
@@ -299,10 +326,15 @@ fun SettingsBottomSheet(
     onSet24Hour: (Boolean) -> Unit,
     onSetShowSeconds: (Boolean) -> Unit,
     onSetShowDate: (Boolean) -> Unit,
+    onSetShowWeather: (Boolean) -> Unit,
+    onSetPipOnLeave: (Boolean) -> Unit,
     onSetKeepScreenOn: (Boolean) -> Unit,
     onSetPixelShift: (Boolean) -> Unit,
     onSetOrientation: (ScreenOrientationMode) -> Unit,
     onSetBrightness: (Float) -> Unit,
+    onOpenCityPicker: () -> Unit,
+    onRefreshWeather: () -> Unit,
+    onEnterPipMode: () -> Unit,
     onOpenSystemScreensaver: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -319,7 +351,7 @@ fun SettingsBottomSheet(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
                 .padding(bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -343,6 +375,20 @@ fun SettingsBottomSheet(
 
             HorizontalDivider(color = ObsidianBorder)
 
+            SettingSwitchRow(
+                title = stringResource(R.string.setting_weather),
+                icon = Icons.Outlined.Cloud,
+                checked = settings.showWeather,
+                onCheckedChange = onSetShowWeather,
+                tag = "switch_weather"
+            )
+            SettingSwitchRow(
+                title = stringResource(R.string.setting_pip_on_leave),
+                icon = Icons.Outlined.PictureInPictureAlt,
+                checked = settings.pipOnLeave,
+                onCheckedChange = onSetPipOnLeave,
+                tag = "switch_pip_on_leave"
+            )
             SettingSwitchRow(
                 title = stringResource(R.string.setting_24h),
                 icon = Icons.Outlined.Schedule,
@@ -378,6 +424,35 @@ fun SettingsBottomSheet(
                 onCheckedChange = onSetPixelShift,
                 tag = "switch_pixel_shift"
             )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedButton(
+                    onClick = onOpenCityPicker,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                        .testTag("settings_city_button")
+                ) {
+                    Icon(Icons.Outlined.LocationOn, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(text = settings.cityName, maxLines = 1)
+                }
+                OutlinedButton(
+                    onClick = onRefreshWeather,
+                    modifier = Modifier
+                        .height(48.dp)
+                        .testTag("settings_refresh_weather_button")
+                ) {
+                    Icon(
+                        Icons.Outlined.Refresh,
+                        contentDescription = stringResource(R.string.action_refresh_weather),
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
 
             HorizontalDivider(color = ObsidianBorder)
 
@@ -451,23 +526,42 @@ fun SettingsBottomSheet(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            FilledTonalButton(
-                onClick = onOpenSystemScreensaver,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp)
-                    .testTag("system_screensaver_button")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Icon(
-                    imageVector = Icons.Outlined.Wallpaper,
-                    contentDescription = null
-                )
-                Spacer(modifier = Modifier.width(10.dp))
-                Text(
-                    text = stringResource(R.string.action_system_screensaver),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold
-                )
+                FilledTonalButton(
+                    onClick = onEnterPipMode,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(50.dp)
+                        .testTag("settings_pip_button")
+                ) {
+                    Icon(Icons.Outlined.PictureInPictureAlt, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.action_pip_mode),
+                        maxLines = 1,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+                FilledTonalButton(
+                    onClick = onOpenSystemScreensaver,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(50.dp)
+                        .testTag("system_screensaver_button")
+                ) {
+                    Icon(Icons.Outlined.Wallpaper, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.action_system_screensaver),
+                        maxLines = 1,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
         }
     }

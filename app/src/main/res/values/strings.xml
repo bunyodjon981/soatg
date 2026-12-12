@@ -1,5 +1,6 @@
 <resources>
     <string name="app_name">Катта Соат</string>
+    <string name="widget_name">Соат ва Об-ҳаво</string>
     <string name="tap_hint">Бошқарув учун экранга босинг</string>
     <string name="style_label">Соат тури</string>
     <string name="style_flip">Флип соат</string>
@@ -16,6 +17,8 @@
     <string name="setting_24h">24 соатлик формат</string>
     <string name="setting_seconds">Сонияларни кўрсатиш</string>
     <string name="setting_date">Сана ва ҳафта куни</string>
+    <string name="setting_weather">Об-ҳавони кўрсатиш</string>
+    <string name="setting_pip_on_leave">Чиққанда кичик ойнада қолсин (PiP)</string>
     <string name="setting_keep_screen_on">Экран доим ёниқ турсин</string>
     <string name="setting_pixel_shift">Экранни ҳимоялаш (Pixel Shift)</string>
     <string name="setting_orientation">Экран йўналиши</string>
@@ -24,11 +27,24 @@
     <string name="orientation_portrait">Тик</string>
     <string name="setting_brightness">Ёрқинлик</string>
     <string name="action_system_screensaver">Тизим заставкаси қилиш</string>
+    <string name="action_pip_mode">Кичик ойна (PiP)</string>
     <string name="action_fullscreen_hide">Панелни яшириш</string>
     <string name="action_settings">Созламалар</string>
+    <string name="action_weather_city">Шаҳарни танлаш</string>
+    <string name="action_refresh_weather">Об-ҳавони янгилаш</string>
     <string name="action_close">Ёпиш</string>
     <string name="screensaver_unavailable">Бу қурилмада тизим заставкаси созламаси мавжуд эмас. Илованинг ўзини тўлиқ экранда ишлатинг.</string>
+    <string name="pip_unavailable">Бу қурилма кичик ойна (PiP) режимини қўллаб-қувватламайди.</string>
+    <string name="weather_loading">Об-ҳаво юкланмоқда...</string>
+    <string name="weather_error">Об-ҳавони юклаб бўлмади</string>
+    <string name="weather_feels_like">Ҳис этилади: %1$d°</string>
+    <string name="weather_humidity">Намлик: %1$d%%</string>
+    <string name="weather_wind">Шамол: %1$d км/с</string>
+    <string name="city_dialog_title">Шаҳарни танланг</string>
+    <string name="city_search_hint">Шаҳар номини киритинг...</string>
+    <string name="city_search_button">Қидириш</string>
+    <string name="city_searching">Қидирилмоқда...</string>
+    <string name="city_not_found">Шаҳар топилмади</string>
     <string name="am_label">AM</string>
     <string name="pm_label">PM</string>
-    <string name="battery_charging">Қувватланмоқда</string>
 </resources>

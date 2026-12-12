@@ -21,7 +21,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          cl /nologo /O2 /MT /utf-8 /DUNICODE /D_UNICODE windows-clock/main.cpp /Fe:dist/KattaSoat_x86.exe user32.lib gdi32.lib /link /SUBSYSTEM:WINDOWS
+          cl /nologo /O2 /MT /utf-8 /DUNICODE /D_UNICODE windows-clock/main.cpp /Fe:dist/KattaSoat_x86.exe user32.lib gdi32.lib wininet.lib /link /SUBSYSTEM:WINDOWS
           Copy-Item dist/KattaSoat_x86.exe dist/KattaSoat_x86.scr
 
       - name: Upload 32-bit Windows EXE artifact

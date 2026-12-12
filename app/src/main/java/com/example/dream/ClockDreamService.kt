@@ -11,13 +11,17 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import androidx.lifecycle.setViewTreeLifecycleOwner
 import com.example.data.ClockPreferencesRepository
 import com.example.data.ClockSettings
+import com.example.data.WeatherCodeMapper
+import com.example.data.WeatherRepository
+import com.example.data.WeatherSnapshot
+import com.example.data.WeatherUiState
 import com.example.ui.ClockViewModel
 import com.example.ui.components.ClockScreensaverStage
 import com.example.ui.theme.KattaSoatTheme
@@ -40,6 +44,7 @@ class ClockDreamService : DreamService() {
         lifecycleOwner = owner
 
         val repository = ClockPreferencesRepository(applicationContext)
+        val weatherRepository = WeatherRepository()
 
         val composeView = ComposeView(this).apply {
             setViewTreeLifecycleOwner(owner)
@@ -51,16 +56,58 @@ class ClockDreamService : DreamService() {
                 var snapshot by remember(settings.is24Hour) {
                     mutableStateOf(ClockViewModel.buildSnapshot(settings.is24Hour))
                 }
+                var weatherState by remember {
+                    mutableStateOf<WeatherUiState>(WeatherUiState.Loading)
+                }
+
                 LaunchedEffect(settings.is24Hour) {
                     while (isActive) {
                         snapshot = ClockViewModel.buildSnapshot(settings.is24Hour)
                         delay(200L)
                     }
                 }
+
+                LaunchedEffect(settings.cityName, settings.latitude, settings.longitude) {
+                    val cached = settings.cachedTempC?.let { temp ->
+                        val code = settings.cachedWeatherCode ?: 0
+                        val (label, cat) = WeatherCodeMapper.describe(code)
+                        WeatherSnapshot(
+                            cityName = settings.cityName,
+                            temperatureC = temp,
+                            apparentTempC = temp,
+                            humidityPercent = 0,
+                            windSpeedKmh = 0,
+                            weatherCode = code,
+                            isDay = settings.cachedIsDay,
+                            conditionLabel = label,
+                            category = cat,
+                            updatedAtMillis = 0L
+                        )
+                    }
+                    if (cached != null) {
+                        weatherState = WeatherUiState.Success(cached)
+                    }
+                    while (isActive) {
+                        weatherRepository.fetchCurrentWeather(
+                            cityName = settings.cityName,
+                            latitude = settings.latitude,
+                            longitude = settings.longitude
+                        ).onSuccess { weather ->
+                            weatherState = WeatherUiState.Success(weather)
+                        }.onFailure {
+                            if (cached != null) {
+                                weatherState = WeatherUiState.Error(cached)
+                            }
+                        }
+                        delay(15 * 60_000L)
+                    }
+                }
+
                 KattaSoatTheme {
                     ClockScreensaverStage(
                         snapshot = snapshot,
-                        settings = settings
+                        settings = settings,
+                        weatherState = weatherState
                     )
                 }
             }

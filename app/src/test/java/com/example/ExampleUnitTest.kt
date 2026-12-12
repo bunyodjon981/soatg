@@ -1,5 +1,7 @@
 package com.example
 
+import com.example.data.WeatherCategory
+import com.example.data.WeatherCodeMapper
 import com.example.ui.ClockViewModel
 import java.util.Calendar
 import org.junit.Assert.assertEquals
@@ -28,5 +30,14 @@ class ExampleUnitTest {
         val snap12 = ClockViewModel.buildSnapshot(is24Hour = false, calendar = cal)
         assertEquals("08", snap12.hourDisplay)
         assertEquals("PM", snap12.amPmLabel)
+    }
+
+    @Test
+    fun `WeatherCodeMapper maps WMO codes to Uzbek conditions accurately`() {
+        assertEquals("Очиқ осмон" to WeatherCategory.CLEAR, WeatherCodeMapper.describe(0))
+        assertEquals("Қисман булутли" to WeatherCategory.PARTLY_CLOUDY, WeatherCodeMapper.describe(2))
+        assertEquals("Ёмғир" to WeatherCategory.RAIN, WeatherCodeMapper.describe(63))
+        assertEquals("Қор" to WeatherCategory.SNOW, WeatherCodeMapper.describe(73))
+        assertEquals("Момақалдироқ" to WeatherCategory.STORM, WeatherCodeMapper.describe(95))
     }
 }
